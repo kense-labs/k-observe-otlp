@@ -1,0 +1,8 @@
+{
+  "scope": "OTLP/HTTP JSON 日志批次，纳秒时间戳按字符串编码，处理空成功响应，非空部分成功响应保守拒绝。无后台重试。调用方管理已连通的套接字及超时。仅本地 HTTP/1.1 模拟，要求 Content-Length，正文上限 1 MiB。无 TLS 或真实服务验证。",
+  "domain": "3 条记录与预算和时间戳组合，短预算不得输出部分 JSON。",
+  "mutant": [
+    "    if now < 0 || logs.len > limit || logs.len > 256 { return false; }",
+    "    if now < 0 || logs.len >= limit || logs.len > 256 { return false; }"
+  ]
+}

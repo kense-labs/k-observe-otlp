@@ -6,7 +6,7 @@ import json;
 
 struct Header { name: u8[..63] = "", value: u8[..511] = "" }
 struct Headers { items: Header[32] = [Header { .. }; 32], n: i64 = 0 }
-fn lower(c: u8) -> u8 { return if c >= 'A' && c <= 'Z' { c + 32 } else { c }; }
+inline fn lower(c: u8) -> u8 { return if c >= 'A' && c <= 'Z' { c + 32 } else { c }; }
 fn lookup(h: Headers&, name: const u8[:]) -> i64 {
     for i in h.n { if h.items[i].name.len != name.len { continue; }
         var match_name = true; for j in name.len { if lower(name[j]) != lower(h.items[i].name[j]) { match_name = false; } }
@@ -41,7 +41,7 @@ fn parse_message(s: const u8[:], limit: i64, m: Message&) -> bool {
     next.offset = h + 4; next.end = next.offset + size; m = next; return true;
 }
 
-fn safe_field(s: const u8[:]) -> bool {
+inline fn safe_field(s: const u8[:]) -> bool {
     if s.len == 0 { return false; } for c in s { if c < 33 || c >= 127 { return false; } } return true;
 }
 fn request(sock: i64, method: const u8[:], host: const u8[:], path: const u8[:], headers: const u8[:], data: const u8[:], status: i64, out: u8[>..]&) -> bool {
@@ -67,7 +67,7 @@ fn encode(logs: const u8[:][:], now: i64, limit: i64, out: u8[>..]&) -> bool {
         json::format_string(out, logs[i]); out.append("}}"); }
     out.append("]}]}]}"); return true;
 }
-fn export_batch(sock: i64, host: const u8[:], logs: const u8[:][:], now: i64, limit: i64, out: u8[>..]&) -> bool {
+inline fn export_batch(sock: i64, host: const u8[:], logs: const u8[:][:], now: i64, limit: i64, out: u8[>..]&) -> bool {
     var body: u8[>..] = []; if !encode(logs, now, limit, body) { return false; }
     var b:    u8[>..] = [];
     if !request(sock, "POST", host, "/v1/logs", "Content-Type: application/json\r\n", body, 200, b) || trim(b) != "{}" { return false; }
